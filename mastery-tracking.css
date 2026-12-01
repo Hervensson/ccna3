@@ -10,6 +10,11 @@
   gap: 8px;
 }
 
+.confidence-controls button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 #bankSuccessSummary:not([hidden]) {
   display: inline-flex;
   align-items: center;

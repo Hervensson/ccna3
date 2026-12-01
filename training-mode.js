@@ -5,6 +5,7 @@
   const SESSION_KEY = "ccnaEnsaExamSession";
   const RESUME_KEY = "ccnaEnsaOpenSession";
   const CORRECTION_SIZE_KEY = "ccnaEnsaCorrectionSize";
+  const CONFIDENCE_KEY = "ccnaEnsaAnswerConfidence";
   const REVISION_MODES = new Set([
     "training",
     "errors",
@@ -185,6 +186,52 @@
     }
   }
 
+  function addConfidenceControls(panel, { session, question }) {
+    const readMarks = () => {
+      try {
+        return JSON.parse(localStorage.getItem(CONFIDENCE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    };
+    const controls = document.createElement("div");
+    controls.className = "bank-review-actions confidence-controls";
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", "Confiance dans ta réponse");
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    const buttons = new Map();
+    const select = (choice) => {
+      for (const [value, button] of buttons) {
+        button.setAttribute("aria-pressed", String(value === choice));
+      }
+    };
+    for (const [choice, label] of [["known", "Je connais"], ["hesitated", "J’ai hésité"]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ghost-button";
+      button.textContent = label;
+      buttons.set(choice, button);
+      controls.append(button);
+      button.addEventListener("click", () => {
+        const marks = readMarks();
+        const tomorrow = new Date();
+        tomorrow.setHours(24, 0, 0, 0);
+        marks[question.id] = { choice, session: session.createdAt, due: tomorrow.getTime() };
+        try {
+          localStorage.setItem(CONFIDENCE_KEY, JSON.stringify(marks));
+          select(choice);
+          status.textContent = choice === "hesitated" ? "Ajoutée à Mes hésitations." : "Réponse marquée comme connue.";
+        } catch {
+          status.textContent = "Le navigateur n’a pas pu enregistrer ton choix.";
+        }
+      });
+    }
+    const saved = readMarks()[question.id];
+    select(saved?.session === session.createdAt ? saved.choice : null);
+    panel.querySelector(".training-next").before(controls, status);
+  }
+
   function renderTrainingFeedback() {
     document.querySelector("#trainingFeedback")?.remove();
     document.querySelectorAll(".matching-feedback").forEach((feedback) => {
@@ -212,6 +259,7 @@
       <p class="training-explanation"><strong>${officialExplanation ? "Explication vérifiée" : "Réponse officielle vérifiée"}</strong><br>${escapeHtml(officialExplanation || "Le document confirme la réponse affichée, mais ne fournit pas de justification détaillée. Aucun raisonnement supplémentaire n'a été inventé.")}</p>
       <button type="button" class="training-next">Question suivante</button>
     `;
+    if (result.correct) addConfidenceControls(panel, entry);
     panel.querySelector(".training-next")?.addEventListener("click", () => {
       document.querySelector("#nextBtn")?.click();
     });

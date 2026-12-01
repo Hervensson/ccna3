@@ -15,6 +15,8 @@
 const oneDay = 24 * 60 * 60 * 1000;
 
 function reviewGroups(now = Date.now()) {
+  const confidence = read("ccnaEnsaAnswerConfidence", {}) || {};
+  const hesitated = BANK.filter((q) => confidence[q.id]?.choice === "hesitated");
   const viewed = new Set(Object.values(read(TRUSTED_KEY, { sessions: {} }).sessions || {}).flat());
   const attempts = new Map();
   const sessions = Object.values(read(LEDGER_KEY, { sessions: {} }).sessions || {})
@@ -37,12 +39,16 @@ function reviewGroups(now = Date.now()) {
   const wrong = BANK.filter((q) => (attempts.get(q.id)?.last ?? !oldErrors.has(q.id)) === false);
   const unseen = BANK.filter((q) => !viewed.has(q.id) && !oldErrors.has(q.id));
   const due = passed.filter((q) => {
+    if (confidence[q.id]?.choice === "hesitated") return false;
     const attempt = attempts.get(q.id);
     const days = [1, 3, 7][Math.min(2, attempt.streak - 1)];
     return attempt.last && now >= attempt.at + days * oneDay;
   });
-  const daily = [...wrong, ...due, ...unseen].filter((q) => q.type !== "study").slice(0, 10);
-  return { passed, wrong, unseen, daily };
+  const dueHesitations = hesitated.filter((q) => confidence[q.id].due <= now);
+  const fresh = unseen.filter((q) => confidence[q.id]?.choice !== "hesitated");
+  const daily = [...new Set([...wrong, ...dueHesitations, ...due, ...fresh])]
+    .filter((q) => q.type !== "study").slice(0, 10);
+  return { passed, wrong, unseen, daily, hesitated };
 }
 
 function startBankReview(questions) {
@@ -72,6 +78,7 @@ function themeProgress(groups) {
 function bindBankReview() {
   const summary = document.querySelector("#bankSuccessSummary");
   const daily = document.querySelector("#dailyReviewBtn");
+  const hesitation = document.querySelector("#hesitationReviewBtn");
   const details = document.querySelector("#bankReviewDetails");
   const list = document.querySelector("#bankReviewList");
   const empty = document.querySelector("#bankReviewEmpty");
@@ -90,6 +97,10 @@ function bindBankReview() {
     daily.textContent = groups.daily.length
       ? `À revoir aujourd’hui (${groups.daily.length})`
       : "À jour";
+    if (hesitation) {
+      hesitation.disabled = !groups.hesitated.length;
+      hesitation.textContent = `Refaire mes hésitations (${groups.hesitated.length})`;
+    }
     if (details.hidden) return;
     const themes = themeProgress(groups);
     const themeKey = JSON.stringify(themes.map((row) => [row.passed, row.wrong.map((q) => q.id)]));
@@ -139,6 +150,7 @@ function bindBankReview() {
     updateReview();
   });
   daily.addEventListener("click", () => startBankReview(reviewGroups().daily));
+  hesitation?.addEventListener("click", () => startBankReview(reviewGroups().hesitated.slice(0, 20)));
   launch.addEventListener("click", () => startBankReview(reviewGroups()[filter].slice(0, 20)));
   filters.forEach((button) => button.addEventListener("click", () => {
     filter = button.dataset.reviewFilter;

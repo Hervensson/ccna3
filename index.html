@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="question-frequency.css?v=2">
   <link rel="stylesheet" href="old-errors-history.css?v=2">
   <link rel="stylesheet" href="study-tools.css?v=2">
-  <link rel="stylesheet" href="mastery-tracking.css?v=4">
+  <link rel="stylesheet" href="mastery-tracking.css?v=5">
   <link rel="stylesheet" href="success-path.css?v=1">
   <link rel="stylesheet" href="modern.css?v=3">
 </head>
@@ -47,6 +47,7 @@
         <div class="bank-review-actions">
           <button id="bankSuccessSummary" type="button" class="secondary-action" aria-expanded="false" aria-controls="bankReviewDetails" hidden></button>
           <button id="dailyReviewBtn" type="button" class="primary-action" hidden></button>
+          <button id="hesitationReviewBtn" type="button" class="secondary-action" disabled>Refaire mes hésitations (0)</button>
         </div>
         <div id="bankReviewDetails" hidden>
           <h2>Progression par thème</h2>
@@ -55,6 +56,7 @@
             <button type="button" data-review-filter="passed" aria-pressed="true">Réussies</button>
             <button type="button" data-review-filter="wrong" aria-pressed="false">À retravailler</button>
             <button type="button" data-review-filter="unseen" aria-pressed="false">Jamais répondues</button>
+            <button type="button" data-review-filter="hesitated" aria-pressed="false">Mes hésitations</button>
           </div>
           <button id="filteredReviewBtn" type="button" class="secondary-action">Réviser la sélection</button>
           <p id="bankReviewEmpty" class="muted" hidden>Aucune question dans ce filtre.</p>
@@ -143,12 +145,12 @@
   <script src="home-button.js?v=2"></script>
   <script src="ux-polish.js?v=3"></script>
   <script src="revision-pro.js?v=2"></script>
-  <script src="training-mode.js?v=6"></script>
+  <script src="training-mode.js?v=7"></script>
   <script src="top-nav.js?v=2"></script>
   <script src="theme-selector.js?v=2"></script>
   <script src="home-compact.js?v=3"></script>
   <script src="progress-dashboard.js?v=2"></script>
-  <script src="mastery-tracking.js?v=5"></script>
+  <script src="mastery-tracking.js?v=6"></script>
   <script src="exam-tracking.js?v=2"></script>
   <script src="question-frequency.js?v=2"></script>
   <script src="old-errors-history.js?v=2"></script>
