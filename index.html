@@ -87,7 +87,9 @@
         <aside class="question-map" aria-label="Navigation des questions"><div id="questionGrid" class="question-grid"></div></aside>
         <article class="question-panel">
           <div id="questionMeta" class="question-meta"></div>
-          <a id="reportQuestion" class="question-report" target="_blank" rel="noopener noreferrer">Signaler un problème sur GitHub</a>
+          <button id="reportQuestion" type="button" class="question-report ghost-button">Copier un signalement</button>
+          <span id="reportStatus" role="status"></span>
+          <textarea id="reportText" aria-label="Signalement à copier" rows="4" readonly hidden></textarea>
           <h2 id="questionText" class="question-text"></h2>
           <div id="imageWrap" class="image-wrap"></div>
           <div id="answerArea" class="answer-area"></div>
@@ -133,7 +135,7 @@
   </div>
 
   <script src="questions.js?v=13"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
   <script src="enhance.js?v=3"></script>
   <script src="launch-fix.js?v=2"></script>
   <script src="home-button.js?v=2"></script>

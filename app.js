@@ -171,7 +171,27 @@ function init() {
   showOnly(els.startScreen);
 }
 
+async function copyQuestionReport() {
+  const question = questionById.get(state?.items[state.current]?.id);
+  if (!question) return;
+  const message = `CCNA 3 · Banque #${question.sourceNumber} · ${question.theme} (ID ${question.id})\n\n${question.question}\n\nProblème constaté : `;
+  const status = document.querySelector("#reportStatus");
+  const field = document.querySelector("#reportText");
+  try {
+    await navigator.clipboard.writeText(message);
+    field.hidden = true;
+    status.textContent = "Signalement copié.";
+  } catch {
+    field.value = message;
+    field.hidden = false;
+    field.focus();
+    field.select();
+    status.textContent = "Tu peux copier le texte sélectionné.";
+  }
+}
+
 function bindEvents() {
+  document.querySelector("#reportQuestion").addEventListener("click", copyQuestionReport);
   els.startBtn.addEventListener("click", () => {
     createSession();
     renderExam();
@@ -308,10 +328,8 @@ function renderQuestion() {
   els.difficultBtn.title = "Marquer comme difficile (D)";
   els.difficultBtn.setAttribute("aria-keyshortcuts", "D");
   els.questionText.textContent = question.question;
-  const reportUrl = new URL("https://github.com/Hervensson/ccna3/issues/new");
-  reportUrl.searchParams.set("title", `Banque #${question.sourceNumber} - ${question.theme}`);
-  reportUrl.searchParams.set("body", `Question interne : ${question.id}\n\n${question.question}\n\nProblème constaté :\n`);
-  document.querySelector("#reportQuestion").href = reportUrl.href;
+  document.querySelector("#reportStatus").textContent = "";
+  document.querySelector("#reportText").hidden = true;
 
   els.questionMeta.innerHTML = "";
   els.questionMeta.append(
