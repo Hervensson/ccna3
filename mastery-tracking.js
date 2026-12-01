@@ -12,4 +12,105 @@
   summary.hidden = false;
 }
 
-function run(){record();renderBankSuccess();renderProgress();renderHistory()}run();document.addEventListener("DOMContentLoaded",run);document.addEventListener("click",()=>setTimeout(run,100));document.addEventListener("change",()=>setTimeout(run,100));setInterval(run,1200)})();
+const oneDay = 24 * 60 * 60 * 1000;
+
+function reviewGroups(now = Date.now()) {
+  const viewed = new Set(Object.values(read(TRUSTED_KEY, { sessions: {} }).sessions || {}).flat());
+  const attempts = new Map();
+  const sessions = Object.values(read(LEDGER_KEY, { sessions: {} }).sessions || {})
+    .sort((a, b) => (a.submittedAt || a.createdAt) - (b.submittedAt || b.createdAt));
+  for (const session of sessions) {
+    for (const item of session.items || []) {
+      if (item.answered) viewed.add(item.id);
+      if (typeof item.result !== "boolean") continue;
+      const previous = attempts.get(item.id);
+      attempts.set(item.id, {
+        passed: item.result || Boolean(previous?.passed),
+        last: item.result,
+        streak: item.result ? (previous?.streak || 0) + 1 : 0,
+        at: session.submittedAt || session.createdAt,
+      });
+    }
+  }
+  const oldErrors = new Set(read(HISTORY_KEY, []).flatMap((session) => session.wrongIds || []));
+  const passed = BANK.filter((q) => attempts.get(q.id)?.passed);
+  const wrong = BANK.filter((q) => (attempts.get(q.id)?.last ?? !oldErrors.has(q.id)) === false);
+  const unseen = BANK.filter((q) => !viewed.has(q.id) && !oldErrors.has(q.id));
+  const due = passed.filter((q) => {
+    const attempt = attempts.get(q.id);
+    const days = [1, 3, 7][Math.min(2, attempt.streak - 1)];
+    return attempt.last && now >= attempt.at + days * oneDay;
+  });
+  const daily = [...wrong, ...due, ...unseen].filter((q) => q.type !== "study").slice(0, 10);
+  return { passed, wrong, unseen, daily };
+}
+
+function startBankReview(questions) {
+  if (!questions.length) return;
+  const session = read(SESSION_KEY, null);
+  if (session?.items?.length && !session.submitted
+      && !confirm("Remplacer la session en cours par cette révision ?")) return;
+  window.createSession(questions.map((q) => q.id), "targeted");
+  window.renderExam();
+}
+
+function bindBankReview() {
+  const summary = document.querySelector("#bankSuccessSummary");
+  const daily = document.querySelector("#dailyReviewBtn");
+  const details = document.querySelector("#bankReviewDetails");
+  const list = document.querySelector("#bankReviewList");
+  const empty = document.querySelector("#bankReviewEmpty");
+  const launch = document.querySelector("#filteredReviewBtn");
+  const filters = [...document.querySelectorAll("[data-review-filter]")];
+  if (!summary || !daily) return;
+
+  let filter = "passed";
+  let displayedIds = "";
+  function updateReview() {
+    const groups = reviewGroups();
+    daily.hidden = false;
+    daily.disabled = !groups.daily.length;
+    daily.textContent = groups.daily.length
+      ? `À revoir aujourd’hui (${groups.daily.length})`
+      : "À jour";
+    if (details.hidden) return;
+    const matches = groups[filter];
+    const key = `${filter}:${matches.map((q) => q.id).join(",")}`;
+    if (key === displayedIds) return;
+    displayedIds = key;
+    launch.disabled = !matches.length;
+    launch.textContent = `Réviser la sélection (${Math.min(20, matches.length)})`;
+    empty.hidden = Boolean(matches.length);
+    list.replaceChildren(...matches.map((q) => {
+      const row = document.createElement("li");
+      const label = document.createElement("span");
+      label.textContent = `#${q.sourceNumber} · ${q.theme} · ${q.question}`;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Réviser";
+      button.setAttribute("aria-label", `Réviser la question ${q.sourceNumber}, ${q.theme}`);
+      button.addEventListener("click", () => startBankReview([q]));
+      row.append(label, button);
+      return row;
+    }));
+  }
+
+  summary.addEventListener("click", () => {
+    details.hidden = !details.hidden;
+    summary.setAttribute("aria-expanded", String(!details.hidden));
+    updateReview();
+  });
+  daily.addEventListener("click", () => startBankReview(reviewGroups().daily));
+  launch.addEventListener("click", () => startBankReview(reviewGroups()[filter].slice(0, 20)));
+  filters.forEach((button) => button.addEventListener("click", () => {
+    filter = button.dataset.reviewFilter;
+    filters.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === button)));
+    updateReview();
+  }));
+  updateReview();
+  setInterval(() => {
+    if (!document.querySelector("#startScreen")?.classList.contains("hidden")) updateReview();
+  }, 1200);
+}
+
+function run(){record();renderBankSuccess();renderProgress();renderHistory()}run();bindBankReview();document.addEventListener("DOMContentLoaded",run);document.addEventListener("click",()=>setTimeout(run,100));document.addEventListener("change",()=>setTimeout(run,100));setInterval(run,1200)})();

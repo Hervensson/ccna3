@@ -308,6 +308,10 @@ function renderQuestion() {
   els.difficultBtn.title = "Marquer comme difficile (D)";
   els.difficultBtn.setAttribute("aria-keyshortcuts", "D");
   els.questionText.textContent = question.question;
+  const reportUrl = new URL("https://github.com/Hervensson/ccna3/issues/new");
+  reportUrl.searchParams.set("title", `Banque #${question.sourceNumber} - ${question.theme}`);
+  reportUrl.searchParams.set("body", `Question interne : ${question.id}\n\n${question.question}\n\nProblème constaté :\n`);
+  document.querySelector("#reportQuestion").href = reportUrl.href;
 
   els.questionMeta.innerHTML = "";
   els.questionMeta.append(

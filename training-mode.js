@@ -176,12 +176,21 @@
         const expected = question.matching?.correct?.[index] || "";
         row.classList.toggle("training-correct", selected === expected);
         row.classList.toggle("training-wrong", Boolean(selected && selected !== expected));
+        row.querySelector(".matching-feedback")?.remove();
+        const feedback = document.createElement("p");
+        feedback.className = "matching-feedback";
+        feedback.textContent = selected === expected ? "Correct" : `À revoir · ${expected}`;
+        row.append(feedback);
       });
     }
   }
 
   function renderTrainingFeedback() {
     document.querySelector("#trainingFeedback")?.remove();
+    document.querySelectorAll(".matching-feedback").forEach((feedback) => {
+      feedback.parentElement.classList.remove("training-correct", "training-wrong");
+      feedback.remove();
+    });
     const entry = currentEntry();
     const modeLine = document.querySelector("#sessionMode");
     if (entry && modeLine) {
@@ -199,7 +208,7 @@
     panel.className = `training-feedback ${result.correct ? "good" : "bad"}`;
     panel.innerHTML = `
       <strong>${result.manual ? "Compare avec la correction" : result.correct ? "Bonne reponse" : "A revoir"}</strong>
-      <p class="answer-line">Bonne reponse : ${escapeHtml(result.answerText || "Voir la correction finale.")}</p>
+      ${entry.question.type === "matching" ? "" : `<p class="answer-line">Bonne reponse : ${escapeHtml(result.answerText || "Voir la correction finale.")}</p>`}
       <p class="training-explanation"><strong>${officialExplanation ? "Explication vérifiée" : "Réponse officielle vérifiée"}</strong><br>${escapeHtml(officialExplanation || "Le document confirme la réponse affichée, mais ne fournit pas de justification détaillée. Aucun raisonnement supplémentaire n'a été inventé.")}</p>
       <button type="button" class="training-next">Question suivante</button>
     `;

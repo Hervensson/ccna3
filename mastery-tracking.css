@@ -1,1 +1,77 @@
 .mastery-panel,.exact-tracking-panel{margin-top:14px;padding:14px;border:1px solid var(--line-soft);border-radius:8px;background:rgba(7,17,31,.76)}.mastery-kicker{color:var(--accent);font-size:.74rem;font-weight:900;text-transform:uppercase}.mastery-panel h2{margin:5px 0;font-size:1.1rem}.mastery-panel p{margin:0;color:var(--muted)}.mastery-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.mastery-card{min-height:76px;padding:10px;border:1px solid var(--line-soft);border-radius:7px;background:rgba(147,165,189,.06)}.mastery-card span,.exact-tracking-panel span{display:block;color:var(--muted);font-size:.78rem;font-weight:800}.mastery-card strong{display:block;margin-top:8px;font-size:1.45rem}.mastery-card.failed strong{color:#ff7186}.mastery-card.success strong{color:#ffd166}.mastery-card.mastered strong{color:#58d68d}.exact-tracking-panel{display:flex;align-items:center;justify-content:space-between;gap:12px}.exact-tracking-panel strong{color:var(--accent)}@media(max-width:760px){.mastery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.exact-tracking-panel{align-items:flex-start;flex-direction:column}}
+
+.bank-review {
+  margin-block: 12px;
+}
+
+.bank-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#bankSuccessSummary:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  border-color: var(--good);
+  overflow-wrap: anywhere;
+}
+
+#bankReviewDetails {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+}
+
+#bankReviewDetails button {
+  padding: 8px 12px;
+  border: 1px solid var(--line-soft);
+  color: var(--text);
+  background: var(--panel-2);
+}
+
+#bankReviewDetails button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+#filteredReviewBtn {
+  margin-top: 8px;
+}
+
+.bank-review-list {
+  max-height: 23rem;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.bank-review-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+  overflow-wrap: anywhere;
+}
+
+.question-report {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.matching-feedback {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--good);
+  overflow-wrap: anywhere;
+}
+
+.matching-row.training-wrong .matching-feedback {
+  color: var(--bad);
+}

@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="question-frequency.css?v=2">
   <link rel="stylesheet" href="old-errors-history.css?v=2">
   <link rel="stylesheet" href="study-tools.css?v=2">
-  <link rel="stylesheet" href="mastery-tracking.css?v=2">
+  <link rel="stylesheet" href="mastery-tracking.css?v=3">
   <link rel="stylesheet" href="success-path.css?v=1">
   <link rel="stylesheet" href="modern.css?v=3">
 </head>
@@ -43,7 +43,22 @@
       <div class="brand-row"><span class="brand-mark">ENSA</span><span>CCNA 3</span></div>
       <h1>Examen de révision</h1>
       <p id="bankSummary" class="muted"></p>
-      <p id="bankSuccessSummary" hidden></p>
+      <section class="bank-review" aria-label="Ma progression sur les questions">
+        <div class="bank-review-actions">
+          <button id="bankSuccessSummary" type="button" class="secondary-action" aria-expanded="false" aria-controls="bankReviewDetails" hidden></button>
+          <button id="dailyReviewBtn" type="button" class="primary-action" hidden></button>
+        </div>
+        <div id="bankReviewDetails" hidden>
+          <div class="bank-review-actions" role="group" aria-label="Filtrer les questions">
+            <button type="button" data-review-filter="passed" aria-pressed="true">Réussies</button>
+            <button type="button" data-review-filter="wrong" aria-pressed="false">À retravailler</button>
+            <button type="button" data-review-filter="unseen" aria-pressed="false">Jamais répondues</button>
+          </div>
+          <button id="filteredReviewBtn" type="button" class="secondary-action">Réviser la sélection</button>
+          <p id="bankReviewEmpty" class="muted" hidden>Aucune question dans ce filtre.</p>
+          <ul id="bankReviewList" class="bank-review-list"></ul>
+        </div>
+      </section>
       <div class="start-actions">
         <button id="startBtn" class="primary-action">Démarrer une session</button>
         <button id="redoErrorsStartBtn" class="secondary-action">Refaire mes erreurs</button>
@@ -72,6 +87,7 @@
         <aside class="question-map" aria-label="Navigation des questions"><div id="questionGrid" class="question-grid"></div></aside>
         <article class="question-panel">
           <div id="questionMeta" class="question-meta"></div>
+          <a id="reportQuestion" class="question-report" target="_blank" rel="noopener noreferrer">Signaler un problème sur GitHub</a>
           <h2 id="questionText" class="question-text"></h2>
           <div id="imageWrap" class="image-wrap"></div>
           <div id="answerArea" class="answer-area"></div>
@@ -117,18 +133,18 @@
   </div>
 
   <script src="questions.js?v=13"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
   <script src="enhance.js?v=3"></script>
   <script src="launch-fix.js?v=2"></script>
   <script src="home-button.js?v=2"></script>
   <script src="ux-polish.js?v=3"></script>
   <script src="revision-pro.js?v=2"></script>
-  <script src="training-mode.js?v=5"></script>
+  <script src="training-mode.js?v=6"></script>
   <script src="top-nav.js?v=2"></script>
   <script src="theme-selector.js?v=2"></script>
   <script src="home-compact.js?v=3"></script>
   <script src="progress-dashboard.js?v=2"></script>
-  <script src="mastery-tracking.js?v=3"></script>
+  <script src="mastery-tracking.js?v=4"></script>
   <script src="exam-tracking.js?v=2"></script>
   <script src="question-frequency.js?v=2"></script>
   <script src="old-errors-history.js?v=2"></script>
