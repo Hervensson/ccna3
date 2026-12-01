@@ -112,9 +112,7 @@ window.CCNA_QUESTIONS = [
     ],
     "correct": [],
     "explanation": "",
-    "images": [
-      "assets/image19.jpeg"
-    ],
+    "images": [],
     "type": "matching",
     "expectedChoices": 3,
     "theme": "WAN / VPN",
@@ -489,9 +487,7 @@ window.CCNA_QUESTIONS = [
     "options": [],
     "correct": [],
     "explanation": "",
-    "images": [
-      "assets/image25.jpeg"
-    ],
+    "images": [],
     "type": "matching",
     "expectedChoices": 5,
     "theme": "ENSA général",
@@ -828,9 +824,7 @@ window.CCNA_QUESTIONS = [
     ],
     "correct": [],
     "explanation": "",
-    "images": [
-      "assets/image1.jpeg"
-    ],
+    "images": [],
     "type": "matching",
     "expectedChoices": 4,
     "theme": "NAT",
