@@ -1527,16 +1527,13 @@ window.CCNA_QUESTIONS = [
   {
     "id": 74,
     "sourceNumber": 74,
-    "question": "Reliez les types de périphérique ou de service WAN à leur description. (Les options ne doivent pas être toutes utilisées.)",
+    "question": "Associez chaque terme WAN à sa description. Deux des six descriptions ne sont pas utilisées.",
     "options": [
       "CPE —> périphériques et câblage intérieur situés à la périphérie de l’entreprise et connectés à une liaison opérateur\nDCE —> appareils qui fournissent une interface à laquelle les clients peuvent se connecter dans le cloud WAN\nDTE —> dispositifs clients qui transmettent les données d’un réseau client pour transmission sur le WAN\nboucle locale —> une connexion physique du client au fournisseur de services POP"
     ],
     "correct": [],
     "explanation": "",
-    "images": [
-      "assets/image37.jpeg",
-      "assets/image3.jpeg"
-    ],
+    "images": [],
     "type": "matching",
     "expectedChoices": 4,
     "theme": "WAN / VPN",
