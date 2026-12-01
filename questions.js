@@ -2339,7 +2339,7 @@ window.CCNA_QUESTIONS = [
   {
     "id": 112,
     "sourceNumber": 112,
-    "question": "Examinez le résultat suivant pour une liste de contrôle qui a été appliquée à un routeur via la commande access-class in. Que peut conclure l’administrateur réseau du résultat indiqué ?",
+    "question": "Examinez le résultat suivant pour une liste de contrôle qui a été appliquée à un routeur via la commande access-class in. Que peut conclure l’administrateur réseau du résultat indiqué ?\nR1# <résultat omis>\nStandard IP access list 2\n10 permit 192.168.10.0, wildcard bits 0.0.0.255 (2 matches)\n20 deny any (1 match)",
     "options": [
       "Le trafic des deux périphériques ne peut pas accéder à l’un des ports de routeur et a été acheminé en direction sortante vers un autre port de routeur.",
       "Deux périphériques connectés au routeur sont affectés à l’adresse IP 192.168.10.x.",
@@ -2776,7 +2776,7 @@ window.CCNA_QUESTIONS = [
   {
     "id": 134,
     "sourceNumber": 134,
-    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une entrée unique:\nSi un paquet avec une adresse source 192.168.10.45, une adresse de destination 10.10.3.27 et un protocole de 80 est reçu sur l’interface, le paquet est-il autorisé ou refusé ?",
+    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une entrée unique:\naccess-list 100 permit tcp 192.168.10.0 0.0.0.255 any eq www\nSi un paquet avec une adresse source 192.168.10.45, une adresse de destination 10.10.3.27 et un protocole de 80 est reçu sur l’interface, le paquet est-il autorisé ou refusé ?",
     "options": [
       "Autorisé",
       "refusé"
@@ -3028,7 +3028,7 @@ window.CCNA_QUESTIONS = [
   {
     "id": 147,
     "sourceNumber": 74,
-    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une seule entrée :\n_Si un paquet avec une adresse source de 10.1.1.201, une adresse de destination de 192.31.7.45 et un protocole de 23 est reçu sur l’interface, le paquet est-il autorisé ou refusé ?",
+    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une seule entrée :\naccess-list 101 permit tcp 10.1.1.0 0.0.0.255 host 192.31.7.45 eq dns\nSi un paquet avec une adresse source de 10.1.1.201, une adresse de destination de 192.31.7.45 et un protocole de 23 est reçu sur l’interface, le paquet est-il autorisé ou refusé ?",
     "options": [
       "autorisé",
       "refusé"
@@ -3515,7 +3515,7 @@ window.CCNA_QUESTIONS = [
   {
     "id": 172,
     "sourceNumber": 135,
-    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une seule entrée :\n_Si un paquet avec une adresse source de 198.133.219.100, une adresse de destination de 198.133.219.170 et un protocole de 23 est reçu sur l’interface, le paquet est-il autorisé ou refusé ?",
+    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une seule entrée :\naccess-list 101 permit udp 192.168.100.32 0.0.0.7 host 198.133.219.76 eq telnet\nSi un paquet avec une adresse source de 198.133.219.100, une adresse de destination de 198.133.219.170 et un protocole de 23 est reçu sur l’interface, le paquet est-il autorisé ou refusé ?",
     "options": [
       "refusé",
       "autorisé"
