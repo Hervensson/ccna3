@@ -75,3 +75,52 @@
 .matching-row.training-wrong .matching-feedback {
   color: var(--bad);
 }
+
+#bankReviewDetails h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+#bankThemeProgress {
+  max-height: none;
+  margin-bottom: 16px;
+}
+
+.question-text > h2,
+.question-text > p,
+.result-question-text > p {
+  margin: 0 0 10px;
+  font: inherit;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.cisco-command {
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.cisco-command button,
+.cisco-command [role="status"] {
+  font-size: .82rem;
+}
+
+.cisco-command [role="status"] {
+  margin-inline-start: 8px;
+}
+
+.cisco-command pre {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 .9rem/1.5 ui-monospace, Consolas, monospace;
+}
+
+@media (max-width: 480px) {
+  #bankThemeProgress li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

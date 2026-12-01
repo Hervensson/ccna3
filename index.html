@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="question-frequency.css?v=2">
   <link rel="stylesheet" href="old-errors-history.css?v=2">
   <link rel="stylesheet" href="study-tools.css?v=2">
-  <link rel="stylesheet" href="mastery-tracking.css?v=3">
+  <link rel="stylesheet" href="mastery-tracking.css?v=4">
   <link rel="stylesheet" href="success-path.css?v=1">
   <link rel="stylesheet" href="modern.css?v=3">
 </head>
@@ -49,6 +49,8 @@
           <button id="dailyReviewBtn" type="button" class="primary-action" hidden></button>
         </div>
         <div id="bankReviewDetails" hidden>
+          <h2>Progression par thème</h2>
+          <ul id="bankThemeProgress" class="bank-review-list"></ul>
           <div class="bank-review-actions" role="group" aria-label="Filtrer les questions">
             <button type="button" data-review-filter="passed" aria-pressed="true">Réussies</button>
             <button type="button" data-review-filter="wrong" aria-pressed="false">À retravailler</button>
@@ -90,7 +92,7 @@
           <button id="reportQuestion" type="button" class="question-report ghost-button">Copier un signalement</button>
           <span id="reportStatus" role="status"></span>
           <textarea id="reportText" aria-label="Signalement à copier" rows="4" readonly hidden></textarea>
-          <h2 id="questionText" class="question-text"></h2>
+          <div id="questionText" class="question-text"></div>
           <div id="imageWrap" class="image-wrap"></div>
           <div id="answerArea" class="answer-area"></div>
         </article>
@@ -135,7 +137,7 @@
   </div>
 
   <script src="questions.js?v=13"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
   <script src="enhance.js?v=3"></script>
   <script src="launch-fix.js?v=2"></script>
   <script src="home-button.js?v=2"></script>
@@ -146,7 +148,7 @@
   <script src="theme-selector.js?v=2"></script>
   <script src="home-compact.js?v=3"></script>
   <script src="progress-dashboard.js?v=2"></script>
-  <script src="mastery-tracking.js?v=4"></script>
+  <script src="mastery-tracking.js?v=5"></script>
   <script src="exam-tracking.js?v=2"></script>
   <script src="question-frequency.js?v=2"></script>
   <script src="old-errors-history.js?v=2"></script>

@@ -54,6 +54,21 @@ function startBankReview(questions) {
   window.renderExam();
 }
 
+function themeProgress(groups) {
+  const passed = new Set(groups.passed.map((q) => q.id));
+  const wrong = new Set(groups.wrong.map((q) => q.id));
+  const themes = new Map();
+  for (const question of BANK) {
+    const theme = question.theme || "Concepts réseau";
+    if (!themes.has(theme)) themes.set(theme, { theme, total: 0, passed: 0, wrong: [] });
+    const row = themes.get(theme);
+    row.total += 1;
+    if (passed.has(question.id)) row.passed += 1;
+    if (wrong.has(question.id)) row.wrong.push(question);
+  }
+  return [...themes.values()].sort((a, b) => a.theme.localeCompare(b.theme, "fr"));
+}
+
 function bindBankReview() {
   const summary = document.querySelector("#bankSuccessSummary");
   const daily = document.querySelector("#dailyReviewBtn");
@@ -61,11 +76,13 @@ function bindBankReview() {
   const list = document.querySelector("#bankReviewList");
   const empty = document.querySelector("#bankReviewEmpty");
   const launch = document.querySelector("#filteredReviewBtn");
+  const themeList = document.querySelector("#bankThemeProgress");
   const filters = [...document.querySelectorAll("[data-review-filter]")];
   if (!summary || !daily) return;
 
   let filter = "passed";
   let displayedIds = "";
+  let displayedThemes = "";
   function updateReview() {
     const groups = reviewGroups();
     daily.hidden = false;
@@ -74,6 +91,27 @@ function bindBankReview() {
       ? `À revoir aujourd’hui (${groups.daily.length})`
       : "À jour";
     if (details.hidden) return;
+    const themes = themeProgress(groups);
+    const themeKey = JSON.stringify(themes.map((row) => [row.passed, row.wrong.map((q) => q.id)]));
+    if (themeList && displayedThemes !== themeKey) {
+      displayedThemes = themeKey;
+      themeList.replaceChildren(...themes.map((row) => {
+        const item = document.createElement("li");
+        const label = document.createElement("span");
+        const percent = (row.passed / row.total).toLocaleString("fr-FR", {
+          style: "percent", maximumFractionDigits: 1,
+        });
+        label.textContent = `${row.theme} · ${row.passed}/${row.total} (${percent})`;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.disabled = !row.wrong.length;
+        button.textContent = row.wrong.length ? `Réviser mes erreurs (${row.wrong.length})` : "Aucune erreur";
+        button.setAttribute("aria-label", `Réviser mes erreurs en ${row.theme}`);
+        button.addEventListener("click", () => startBankReview(row.wrong.slice(0, 20)));
+        item.append(label, button);
+        return item;
+      }));
+    }
     const matches = groups[filter];
     const key = `${filter}:${matches.map((q) => q.id).join(",")}`;
     if (key === displayedIds) return;
@@ -113,4 +151,5 @@ function bindBankReview() {
   }, 1200);
 }
 
+window.recordCcnaMastery = record;
 function run(){record();renderBankSuccess();renderProgress();renderHistory()}run();bindBankReview();document.addEventListener("DOMContentLoaded",run);document.addEventListener("click",()=>setTimeout(run,100));document.addEventListener("change",()=>setTimeout(run,100));setInterval(run,1200)})();

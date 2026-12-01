@@ -7,6 +7,7 @@ const SESSION_KEY = "ccnaEnsaExamSession";
 const DIFFICULT_KEY = "ccnaEnsaDifficultQuestions";
 const HISTORY_KEY = "ccnaEnsaScoreHistory";
 const LAST_ERRORS_KEY = "ccnaEnsaLastErrors";
+const LEDGER_KEY = "ccnaEnsaSessionLedgerV1";
 
 const storage = {
   get(key) {
@@ -171,6 +172,56 @@ function init() {
   showOnly(els.startScreen);
 }
 
+function renderQuestionStatement(container, statement, headingTag, prefix = "") {
+  const commandLine = /^(?:[\w-]+(?:\([^)]*\))?#\s|(?:access-list|ip access-list|Standard IP access list|Extended IP access list)\s|\d+\s+(?:permit|deny)\s)/i;
+  const groups = [];
+  for (const line of statement.split("\n")) {
+    const command = commandLine.test(line.trim());
+    const last = groups.at(-1);
+    if (last?.command === command) last.lines.push(line);
+    else groups.push({ command, lines: [line] });
+  }
+  container.replaceChildren();
+  for (const [index, group] of groups.entries()) {
+    const text = group.lines.join("\n");
+    if (!group.command) {
+      const paragraph = document.createElement(index === 0 ? headingTag : "p");
+      paragraph.textContent = (index === 0 ? prefix : "") + text;
+      container.append(paragraph);
+      continue;
+    }
+
+    const block = document.createElement("figure");
+    block.className = "cisco-command";
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "ghost-button";
+    copy.textContent = "Copier";
+    copy.setAttribute("aria-label", "Copier le bloc de commandes");
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.textContent = text;
+    pre.append(code);
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "Copié";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = "Texte sélectionné";
+      }
+    });
+    block.append(copy, status, pre);
+    container.append(block);
+  }
+}
+
 async function copyQuestionReport() {
   const question = questionById.get(state?.items[state.current]?.id);
   if (!question) return;
@@ -327,7 +378,7 @@ function renderQuestion() {
   els.nextBtn.setAttribute("aria-keyshortcuts", "N ArrowRight");
   els.difficultBtn.title = "Marquer comme difficile (D)";
   els.difficultBtn.setAttribute("aria-keyshortcuts", "D");
-  els.questionText.textContent = question.question;
+  renderQuestionStatement(els.questionText, question.question, "h2");
   document.querySelector("#reportStatus").textContent = "";
   document.querySelector("#reportText").hidden = true;
 
@@ -618,13 +669,16 @@ function renderResults() {
   const evaluated = evaluatedSession();
   const summary = sessionSummary(evaluated);
   saveHistoryIfNeeded(evaluated, summary);
+  window.recordCcnaMastery?.();
   renderExamVerdict(evaluated, summary);
 
   els.scoreBoard.innerHTML = "";
   [
     ["Score", `${summary.correct}/${summary.gradable}`],
     ["Pourcentage", `${summary.percent}%`],
-    ["Résultat", summary.percent >= PASSING_SCORE ? "Réussi" : "À renforcer"],
+    ...(!state.mode || state.mode === "normal"
+      ? [["Résultat", summary.percent >= PASSING_SCORE ? "Réussi" : "À renforcer"]]
+      : []),
     ["Temps utilisé", formatElapsed(elapsedDurationMs())],
     ["Mes erreurs", String(summary.wrong)],
     ["Difficiles", String([...difficult].length)],
@@ -659,6 +713,19 @@ function formatElapsed(ms) {
 
 function renderExamVerdict(evaluated, summary) {
   if (!els.examVerdict) return;
+  if (state.mode && state.mode !== "normal") {
+    const progress = revisionResult(evaluated);
+    els.examVerdict.className = "exam-verdict";
+    els.examVerdict.innerHTML = `
+      <div>
+        <h2>Bilan de révision</h2>
+        <p><strong>${progress.firstPasses}</strong> question(s) réussie(s) pour la première fois</p>
+        <p><strong>${progress.total}/${BANK.length}</strong> questions réussies dans la banque</p>
+      </div>
+      <strong class="exam-verdict-status">${summary.correct}/${summary.gradable} réussies dans cette séance</strong>
+    `;
+    return;
+  }
   const passed = summary.percent >= PASSING_SCORE;
   const fullExam = state.mode === "normal" && state.items.length === Math.min(SESSION_SIZE, BANK.length);
   const priorities = themeStats(evaluated).filter((row) => row.wrong > 0).slice(0, 3);
@@ -675,6 +742,22 @@ function renderExamVerdict(evaluated, summary) {
     </div>
     <strong class="exam-verdict-status">${summary.percent}% · ${passed ? "RÉUSSI" : "À RENFORCER"}</strong>
   `;
+}
+
+function revisionResult(evaluated) {
+  const previous = new Set();
+  const ledger = loadJson(LEDGER_KEY, { sessions: {} });
+  for (const session of Object.values(ledger?.sessions || {})) {
+    if (session.createdAt >= state.createdAt) continue;
+    for (const item of session.items || []) {
+      if (item.result === true && questionById.has(item.id)) previous.add(item.id);
+    }
+  }
+  const totalBefore = previous.size;
+  for (const entry of evaluated) {
+    if (entry.gradable && entry.correct) previous.add(entry.question.id);
+  }
+  return { firstPasses: previous.size - totalBefore, total: previous.size };
 }
 
 function themeStats(evaluated) {
@@ -764,8 +847,9 @@ function renderResultCard(entry, index) {
   );
   card.append(top);
 
-  const title = document.createElement("h3");
-  title.textContent = `${index + 1}. ${question.question}`;
+  const title = document.createElement("div");
+  title.className = "result-question-text";
+  renderQuestionStatement(title, question.question, "h3", `${index + 1}. `);
   card.append(title);
 
   if (question.images.length) {
