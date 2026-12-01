@@ -561,7 +561,7 @@ window.CCNA_QUESTIONS = [
   {
     "id": 27,
     "sourceNumber": 27,
-    "question": "Examinez la liste de contrôle d’accès suivante, qui permet le transfert des fichiers de configuration du téléphone IP depuis un hôte spécifique vers un serveur TFTP :\nQuelle méthode permettrait à l’administrateur réseau de modifier la liste de contrôle d’accès et d’inclure des transferts FTP à partir de n’importe quelle adresse IP source ?",
+    "question": "Examinez la liste de contrôle d’accès suivante, qui permet le transfert des fichiers de configuration du téléphone IP depuis un hôte spécifique vers un serveur TFTP :\nR1(config)# access-list 105 permit udp host 10.0.70.23 host 10.0.54.5 range 1024 5000\nR1(config)# access-list 105 deny ip any any\nR1(config)# interface gi0/0\nR1(config-if)# ip access-group 105 out\nQuelle méthode permettrait à l’administrateur réseau de modifier la liste de contrôle d’accès et d’inclure des transferts FTP à partir de n’importe quelle adresse IP source ?",
     "options": [
       "R1(config)# access-list 105 permit udp host 10.0.70.23 host 10.0.54.5 range 1024 5000\nR1(config)# access-list 105 permit tcp any host 10.0.54.5 eq 20\nR1(config)# access-list 105 permit tcp any host 10.0.54.5 eq 21\nR1(config)# access-list 105 deny ip any any",
       "R1(config)# interface gi0/0\nR1(config-if)# no ip access-group 105 out\nR1(config)# no access-list 105\nR1(config)# access-list 105 permit udp host 10.0.70.23 host 10.0.54.5 range 1024 5000\nR1(config)# access-list 105 permit tcp any host 10.0.54.5 eq 20\nR1(config)# access-list 105 permit tcp any host 10.0.54.5 eq 21\nR1(config)# access-list 105 deny ip any any\nR1(config)# interface gi0/0\nR1(config-if)# ip access-group 105 out",
@@ -953,7 +953,7 @@ window.CCNA_QUESTIONS = [
   {
     "id": 46,
     "sourceNumber": 46,
-    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une entrée unique:\nSi un paquet avec une adresse source 192.168.101.45, une adresse de destination 64.100.40.4 et un protocole 23 est reçu sur l’interface, le paquet est-il autorisé ou refusé?",
+    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une entrée unique:\naccess-list 101 permit udp 192.168.100.0 0.0.2.255 64.100.40.0 0.0.0.15 eq telnet\nSi un paquet avec une adresse source 192.168.101.45, une adresse de destination 64.100.40.4 et un protocole 23 est reçu sur l’interface, le paquet est-il autorisé ou refusé?",
     "options": [
       "refusé",
       "Autorisé"
@@ -1504,7 +1504,7 @@ window.CCNA_QUESTIONS = [
   {
     "id": 73,
     "sourceNumber": 73,
-    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une entrée unique:\nSi un paquet avec une adresse source 172.18.20.14, une adresse de destination 172.18.20.40 et un protocole 21 est reçu sur l’interface, le paquet est-il autorisé ou refusé?",
+    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une entrée unique:\naccess-list 210 permit tcp 172.18.20.0 0.0.0.31 172.18.20.32 0.0.0.31 eq ftp\nSi un paquet avec une adresse source 172.18.20.14, une adresse de destination 172.18.20.40 et un protocole 21 est reçu sur l’interface, le paquet est-il autorisé ou refusé?",
     "options": [
       "Autorisé",
       "refusé"
@@ -2269,7 +2269,7 @@ window.CCNA_QUESTIONS = [
   {
     "id": 109,
     "sourceNumber": 109,
-    "question": "Reportez-vous à l’illustration. Un administrateur configure l’ACL suivante afin d’empêcher les périphériques du sous-réseau 192.168.1.0 d’accéder au serveur à 10.1.1.5:\nOù l’administrateur doit-il placer cette liste ACL pour une utilisation optimale des ressources réseau ?",
+    "question": "Reportez-vous à l’illustration. Un administrateur configure l’ACL suivante afin d’empêcher les périphériques du sous-réseau 192.168.1.0 d’accéder au serveur à 10.1.1.5:\naccess-list 100 deny ip 192.168.1.0 0.0.0.255 host 10.1.1.5\naccess-list 100 permit ip any any\nOù l’administrateur doit-il placer cette liste ACL pour une utilisation optimale des ressources réseau ?",
     "options": [
       "sortant sur le routeur B Fa0/0",
       "entrant sur le routeur A Fa0/0",
@@ -3582,7 +3582,7 @@ window.CCNA_QUESTIONS = [
   {
     "id": 176,
     "sourceNumber": 153,
-    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une seule entrée :\n_Si un paquet avec une adresse source de 192.168.10.244, une adresse de destination de 172.17.200.56 et un protocole de 80 est reçu sur l’interface, le paquet est-il autorisé ou refusé ?",
+    "question": "Une ACL est appliquée en entrée sur une interface de routeur. L’ACL se compose d’une seule entrée :\naccess-list 100 permit tcp 192.168.10.0 0.0.0.255 172.17.200.0 0.0.0.255 eq www\nSi un paquet avec une adresse source de 192.168.10.244, une adresse de destination de 172.17.200.56 et un protocole de 80 est reçu sur l’interface, le paquet est-il autorisé ou refusé ?",
     "options": [
       "refusé",
       "autorisé"
@@ -3727,9 +3727,7 @@ window.CCNA_QUESTIONS = [
     ],
     "correct": [],
     "explanation": "",
-    "images": [
-      "assets/image9.jpeg"
-    ],
+    "images": [],
     "type": "matching",
     "expectedChoices": 4,
     "theme": "Automatisation",
