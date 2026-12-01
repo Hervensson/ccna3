@@ -3936,7 +3936,7 @@ window.CCNA_QUESTIONS = [
   {
     "id": 193,
     "sourceNumber": 188,
-    "question": "Une ACL est appliquée en entrée sur l’interface du routeur. L’ACL se compose d’une seule entrée :\n_Si un paquet avec une adresse source de 172.18.20.40, une adresse de destination de 10.33.19.2 et un protocole de 21 est reçu sur l’interface, le paquet est-il autorisé ou refusé ?",
+    "question": "Une ACL est appliquée en entrée sur l’interface du routeur. L’ACL se compose d’une seule entrée :\naccess-list 210 permit tcp 172.18.20.0 0.0.0.47 any eq ftp\nSi un paquet avec une adresse source de 172.18.20.40, une adresse de destination de 10.33.19.2 et un protocole de 21 est reçu sur l’interface, le paquet est-il autorisé ou refusé ?",
     "options": [
       "autorisé",
       "refusé"
