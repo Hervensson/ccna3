@@ -4219,9 +4219,7 @@ window.CCNA_QUESTIONS = [
     ],
     "correct": [],
     "explanation": "",
-    "images": [
-      "assets/image24.jpeg"
-    ],
+    "images": [],
     "type": "matching",
     "expectedChoices": 4,
     "theme": "Automatisation",
