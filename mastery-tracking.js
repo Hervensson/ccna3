@@ -89,6 +89,15 @@ function themeProgress(groups) {
   return [...themes.values()].sort((a, b) => a.theme.localeCompare(b.theme, "fr"));
 }
 
+function masteryGoal(mastered, total) {
+  const target = Math.ceil(total * 85 / 100);
+  const remaining = Math.max(0, target - mastered);
+  const percent = (total ? mastered / total : 0).toLocaleString("fr-FR", {
+    style: "percent", maximumFractionDigits: 1,
+  });
+  return { target, remaining, percent };
+}
+
 function bindBankReview() {
   const summary = document.querySelector("#bankSuccessSummary");
   const daily = document.querySelector("#dailyReviewBtn");
@@ -102,6 +111,9 @@ function bindBankReview() {
   const filters = [...document.querySelectorAll("[data-review-filter]")];
   const levels = [...document.querySelectorAll("[data-mastery-filter]")];
   const masteryTotal = document.querySelector("#masteryTotal");
+  const masteryPercent = document.querySelector("#masteryPercent");
+  const masteryProgress = document.querySelector("#masteryProgress");
+  const goalStatus = document.querySelector("#masteryGoalStatus");
   if (!summary || !daily) return;
 
   let filter = "passed";
@@ -109,7 +121,19 @@ function bindBankReview() {
   let displayedThemes = "";
   function updateReview() {
     const groups = reviewGroups();
-    if (masteryTotal) masteryTotal.textContent = `${groups.mastered.length}/${BANK.length} maîtrisées`;
+    const mastered = groups.mastered.length;
+    const goal = masteryGoal(mastered, BANK.length);
+    if (masteryTotal) masteryTotal.textContent = `${mastered}/${BANK.length} questions maîtrisées`;
+    if (masteryPercent) masteryPercent.textContent = goal.percent;
+    if (masteryProgress) {
+      masteryProgress.max = BANK.length || 1;
+      masteryProgress.value = mastered;
+    }
+    if (goalStatus) {
+      goalStatus.textContent = goal.remaining
+        ? `${goal.remaining} question${goal.remaining > 1 ? "s" : ""} à maîtriser pour atteindre ${goal.target}/${BANK.length}.`
+        : "Objectif de 85 % atteint.";
+    }
     for (const button of levels) {
       button.querySelector("strong").textContent = groups[button.dataset.masteryFilter].length;
     }

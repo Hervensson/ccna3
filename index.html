@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="question-frequency.css?v=2">
   <link rel="stylesheet" href="old-errors-history.css?v=2">
   <link rel="stylesheet" href="study-tools.css?v=2">
-  <link rel="stylesheet" href="mastery-tracking.css?v=7">
+  <link rel="stylesheet" href="mastery-tracking.css?v=8">
   <link rel="stylesheet" href="success-path.css?v=1">
   <link rel="stylesheet" href="modern.css?v=3">
 </head>
@@ -46,7 +46,15 @@
       <section class="bank-review" aria-label="Ma progression sur les questions">
         <section id="masteryPanel" class="mastery-panel" aria-labelledby="masteryTotal">
           <span class="mastery-kicker">Maîtrise de la banque</span>
+          <div class="mastery-goal">
+            <strong id="masteryPercent" class="mastery-percent">0 %</strong>
+            <span class="mastery-goal-target">Objectif <strong>85 %</strong></span>
+          </div>
           <h2 id="masteryTotal">Questions maîtrisées</h2>
+          <div class="mastery-goal-track">
+            <progress id="masteryProgress" max="212" value="0" aria-label="Questions maîtrisées"></progress>
+          </div>
+          <p id="masteryGoalStatus"></p>
           <p>Trois bonnes réponses de suite dans des séances terminées, même le même jour. Une erreur ou une hésitation remet le compteur à zéro.</p>
           <div class="mastery-grid">
             <button type="button" class="mastery-card mastered" data-mastery-filter="mastered"><span>Maîtrisées</span><strong>0</strong></button>
@@ -176,7 +184,7 @@
   <script src="theme-selector.js?v=2"></script>
   <script src="home-compact.js?v=3"></script>
   <script src="progress-dashboard.js?v=2"></script>
-  <script src="mastery-tracking.js?v=9"></script>
+  <script src="mastery-tracking.js?v=10"></script>
   <script src="exam-tracking.js?v=2"></script>
   <script src="question-frequency.js?v=2"></script>
   <script src="old-errors-history.js?v=2"></script>
