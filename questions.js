@@ -569,9 +569,9 @@ window.CCNA_QUESTIONS = [
       "R1(config)# interface gi0/0\nR1(config-if)# no ip access-group 105 out\nR1(config)# access-list 105 permit tcp any host 10.0.54.5 eq 20\nR1(config)# access-list 105 permit tcp any host 10.0.54.5 eq 21\nR1(config)# interface gi0/0\nR1(config-if)# ip access-group 105 out"
     ],
     "correct": [
-      0
+      1
     ],
-    "explanation": "",
+    "explanation": "Parmi les propositions, il faut détacher l’ACL 105, la supprimer, la recréer avec les autorisations FTP avant le deny ip any any, puis la réappliquer en sortie. L’ACL s’arrête à la première règle qui correspond : une autorisation ajoutée après ce refus global ne sera jamais atteinte.",
     "images": [],
     "type": "single",
     "expectedChoices": 1,
@@ -4323,9 +4323,9 @@ window.CCNA_QUESTIONS = [
       "authentifie un paquet en utilisant les algorithmes HMAC MD5 ou HMAC SHA et un nom d’utilisateur"
     ],
     "correct": [
-      2
+      3
     ],
-    "explanation": "",
+    "explanation": "L’option attendue associe l’authentification HMAC à un utilisateur SNMPv3. La différence technique est que authPriv authentifie et chiffre les données SNMP, alors que authNoPriv authentifie sans chiffrement.",
     "images": [],
     "type": "single",
     "expectedChoices": 1,
