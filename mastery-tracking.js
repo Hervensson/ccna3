@@ -23,24 +23,22 @@ function reviewGroups(now = Date.now()) {
     .sort((a, b) => (a.submittedAt || a.createdAt) - (b.submittedAt || b.createdAt));
   for (const session of sessions) {
     const at = Number(session.submittedAt || session.createdAt);
-    const day = at > 0 ? new Date(at).toDateString() : "";
     for (const item of session.items || []) {
       if (item.answered) viewed.add(item.id);
       if (typeof item.result !== "boolean") continue;
       const previous = attempts.get(item.id);
       const mark = confidence[item.id];
       const resetSession = mark?.resetSession || (mark?.choice === "hesitated" ? mark.session : 0);
-      const countsForMastery = item.result && day && session.createdAt > (resetSession || 0);
-      const daysPassed = countsForMastery
-        ? (previous?.daysPassed || 0) + Number(day !== previous?.lastDay)
+      const countsForMastery = item.result && session.createdAt > (resetSession || 0);
+      const masteryStreak = countsForMastery
+        ? (previous?.masteryStreak || 0) + 1
         : 0;
       attempts.set(item.id, {
         passed: item.result || Boolean(previous?.passed),
         last: item.result,
         streak: item.result ? (previous?.streak || 0) + 1 : 0,
         at,
-        daysPassed,
-        lastDay: countsForMastery ? day : "",
+        masteryStreak,
       });
     }
   }
@@ -50,8 +48,8 @@ function reviewGroups(now = Date.now()) {
   const unseen = BANK.filter((q) => !viewed.has(q.id) && !oldErrors.has(q.id) && !confidence[q.id]);
   const needsPractice = [...new Set([...wrong, ...hesitated])];
   const needsPracticeSet = new Set(needsPractice);
-  const mastered = passed.filter((q) => !needsPracticeSet.has(q) && attempts.get(q.id).daysPassed >= 2);
-  const consolidating = passed.filter((q) => !needsPracticeSet.has(q) && attempts.get(q.id).daysPassed < 2);
+  const mastered = passed.filter((q) => !needsPracticeSet.has(q) && attempts.get(q.id).masteryStreak >= 3);
+  const consolidating = passed.filter((q) => !needsPracticeSet.has(q) && attempts.get(q.id).masteryStreak < 3);
   const classified = new Set([...needsPractice, ...mastered, ...consolidating, ...unseen]);
   const pending = BANK.filter((q) => !classified.has(q));
   const due = passed.filter((q) => {
