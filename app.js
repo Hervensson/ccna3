@@ -243,6 +243,11 @@ async function copyQuestionReport() {
 
 function bindEvents() {
   document.querySelector("#reportQuestion").addEventListener("click", copyQuestionReport);
+  const sessionCopy = document.querySelector("#copySessionErrors");
+  sessionCopy.querySelector("button").addEventListener("click", () => {
+    const errors = evaluatedSession().filter((entry) => entry.gradable && !entry.correct);
+    copyErrorNotes(sessionCopy, errors);
+  });
   els.startBtn.addEventListener("click", () => {
     createSession();
     renderExam();
@@ -690,6 +695,10 @@ function renderResults() {
   });
 
   els.redoWrongBtn.disabled = summary.wrong === 0;
+  const sessionCopy = document.querySelector("#copySessionErrors");
+  sessionCopy.querySelector("button").disabled = summary.wrong === 0;
+  sessionCopy.querySelector("textarea").hidden = true;
+  sessionCopy.querySelector("[role='status']").textContent = "";
   renderThemeStats(evaluated);
   renderHistory(els.historyPanel, 5);
   renderResultsList();
@@ -925,6 +934,43 @@ function renderResultCard(entry, index) {
   explanation.append(explanationHead, explanationText);
   card.append(explanation);
   return card;
+}
+
+async function copyErrorNotes(container, errors) {
+  if (!errors.length) return;
+  const text = ["Mes erreurs CCNA 3", ...errors.map(({ question, item, selectedOriginal }) => {
+    const lines = [
+      `Banque #${question.sourceNumber} · ${question.theme} (ID ${question.id})`,
+      question.question,
+    ];
+    if (item) {
+      const selected = question.type === "matching"
+        ? question.matching.prompts.map((prompt, index) => {
+          return `${prompt} → ${item.matchingAnswer?.[index] || "Aucune réponse"}`;
+        })
+        : selectedOriginal.map((index) => question.options[index]).filter(Boolean);
+      lines.push(`Ma réponse : ${selected.join(" ; ") || "Aucune réponse"}`);
+    }
+    lines.push(`Correction : ${officialAnswerText(question)}`);
+    if (question.explanation) lines.push(`Explication : ${question.explanation}`);
+    for (const src of question.images || []) {
+      lines.push(`Illustration : ${new URL(src, document.baseURI).href}`);
+    }
+    return lines.join("\n");
+  })].join("\n\n");
+  const status = container.querySelector("[role='status']");
+  const field = container.querySelector("textarea");
+  try {
+    await navigator.clipboard.writeText(text);
+    field.hidden = true;
+    status.textContent = `${errors.length} erreur(s) copiée(s).`;
+  } catch {
+    field.value = text;
+    field.hidden = false;
+    field.focus();
+    field.select();
+    status.textContent = "Tu peux copier le texte sélectionné.";
+  }
 }
 
 function officialAnswerText(question) {

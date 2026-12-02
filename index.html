@@ -59,6 +59,11 @@
             <button type="button" data-review-filter="hesitated" aria-pressed="false">Mes hésitations</button>
           </div>
           <button id="filteredReviewBtn" type="button" class="secondary-action">Réviser la sélection</button>
+          <div id="copyBankErrors" hidden>
+            <button type="button" class="secondary-action">Copier mes erreurs</button>
+            <span role="status"></span>
+            <textarea aria-label="Erreurs à copier" rows="6" readonly hidden></textarea>
+          </div>
           <p id="bankReviewEmpty" class="muted" hidden>Aucune question dans ce filtre.</p>
           <ul id="bankReviewList" class="bank-review-list"></ul>
         </div>
@@ -115,6 +120,11 @@
         </div>
         <div class="result-actions">
           <button id="redoWrongBtn" class="secondary-action">Refaire uniquement les erreurs</button>
+          <div id="copySessionErrors" class="bank-review-actions">
+            <button type="button" class="secondary-action">Copier mes erreurs</button>
+            <span role="status"></span>
+            <textarea aria-label="Erreurs de la séance à copier" rows="6" readonly hidden></textarea>
+          </div>
           <button id="newFromResultsBtn" class="primary-action">Nouvelle session</button>
         </div>
       </header>
@@ -139,7 +149,7 @@
   </div>
 
   <script src="questions.js?v=13"></script>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
   <script src="enhance.js?v=3"></script>
   <script src="launch-fix.js?v=2"></script>
   <script src="home-button.js?v=2"></script>
@@ -150,7 +160,7 @@
   <script src="theme-selector.js?v=2"></script>
   <script src="home-compact.js?v=3"></script>
   <script src="progress-dashboard.js?v=2"></script>
-  <script src="mastery-tracking.js?v=6"></script>
+  <script src="mastery-tracking.js?v=7"></script>
   <script src="exam-tracking.js?v=2"></script>
   <script src="question-frequency.js?v=2"></script>
   <script src="old-errors-history.js?v=2"></script>

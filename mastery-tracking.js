@@ -83,6 +83,7 @@ function bindBankReview() {
   const list = document.querySelector("#bankReviewList");
   const empty = document.querySelector("#bankReviewEmpty");
   const launch = document.querySelector("#filteredReviewBtn");
+  const copy = document.querySelector("#copyBankErrors");
   const themeList = document.querySelector("#bankThemeProgress");
   const filters = [...document.querySelectorAll("[data-review-filter]")];
   if (!summary || !daily) return;
@@ -127,6 +128,11 @@ function bindBankReview() {
     const key = `${filter}:${matches.map((q) => q.id).join(",")}`;
     if (key === displayedIds) return;
     displayedIds = key;
+    if (copy) {
+      copy.hidden = filter !== "wrong" || !matches.length;
+      copy.querySelector("textarea").hidden = true;
+      copy.querySelector("[role='status']").textContent = "";
+    }
     launch.disabled = !matches.length;
     launch.textContent = `Réviser la sélection (${Math.min(20, matches.length)})`;
     empty.hidden = Boolean(matches.length);
@@ -152,6 +158,9 @@ function bindBankReview() {
   daily.addEventListener("click", () => startBankReview(reviewGroups().daily));
   hesitation?.addEventListener("click", () => startBankReview(reviewGroups().hesitated.slice(0, 20)));
   launch.addEventListener("click", () => startBankReview(reviewGroups()[filter].slice(0, 20)));
+  copy?.querySelector("button").addEventListener("click", () => {
+    copyErrorNotes(copy, reviewGroups().wrong.map((question) => ({ question })));
+  });
   filters.forEach((button) => button.addEventListener("click", () => {
     filter = button.dataset.reviewFilter;
     filters.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === button)));
