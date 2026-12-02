@@ -2119,9 +2119,7 @@ window.CCNA_QUESTIONS = [
     ],
     "correct": [],
     "explanation": "",
-    "images": [
-      "assets/image16.jpeg"
-    ],
+    "images": [],
     "type": "matching",
     "expectedChoices": 4,
     "theme": "NAT",
