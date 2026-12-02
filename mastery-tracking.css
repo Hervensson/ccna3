@@ -4,6 +4,21 @@
   margin-block: 12px;
 }
 
+#masteryPanel {
+  margin: 0 0 12px;
+  background: var(--panel-2);
+}
+
+#masteryPanel button {
+  color: var(--text);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+#masteryPanel button:hover {
+  border-color: var(--accent);
+}
+
 .bank-review-actions {
   display: flex;
   flex-wrap: wrap;

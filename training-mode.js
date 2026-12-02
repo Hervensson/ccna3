@@ -217,7 +217,11 @@
         const marks = readMarks();
         const tomorrow = new Date();
         tomorrow.setHours(24, 0, 0, 0);
-        marks[question.id] = { choice, session: session.createdAt, due: tomorrow.getTime() };
+        const previous = marks[question.id];
+        const resetSession = choice === "hesitated"
+          ? session.createdAt
+          : previous?.resetSession || (previous?.choice === "hesitated" ? previous.session : 0);
+        marks[question.id] = { choice, session: session.createdAt, due: tomorrow.getTime(), resetSession };
         try {
           localStorage.setItem(CONFIDENCE_KEY, JSON.stringify(marks));
           select(choice);

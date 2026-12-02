@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="question-frequency.css?v=2">
   <link rel="stylesheet" href="old-errors-history.css?v=2">
   <link rel="stylesheet" href="study-tools.css?v=2">
-  <link rel="stylesheet" href="mastery-tracking.css?v=5">
+  <link rel="stylesheet" href="mastery-tracking.css?v=7">
   <link rel="stylesheet" href="success-path.css?v=1">
   <link rel="stylesheet" href="modern.css?v=3">
 </head>
@@ -44,6 +44,18 @@
       <h1>Examen de révision</h1>
       <p id="bankSummary" class="muted"></p>
       <section class="bank-review" aria-label="Ma progression sur les questions">
+        <section id="masteryPanel" class="mastery-panel" aria-labelledby="masteryTotal">
+          <span class="mastery-kicker">Maîtrise de la banque</span>
+          <h2 id="masteryTotal">Questions maîtrisées</h2>
+          <p>Deux bonnes réponses sur deux jours différents depuis la dernière erreur ou hésitation.</p>
+          <div class="mastery-grid">
+            <button type="button" class="mastery-card mastered" data-mastery-filter="mastered"><span>Maîtrisées</span><strong>0</strong></button>
+            <button type="button" class="mastery-card success" data-mastery-filter="consolidating"><span>À consolider</span><strong>0</strong></button>
+            <button type="button" class="mastery-card failed" data-mastery-filter="needsPractice"><span>Erreurs ou hésitations</span><strong>0</strong></button>
+            <button type="button" class="mastery-card pending" data-mastery-filter="pending"><span>Vues sans résultat</span><strong>0</strong></button>
+            <button type="button" class="mastery-card unseen" data-mastery-filter="unseen"><span>Jamais répondues</span><strong>0</strong></button>
+          </div>
+        </section>
         <div class="bank-review-actions">
           <button id="bankSuccessSummary" type="button" class="secondary-action" aria-expanded="false" aria-controls="bankReviewDetails" hidden></button>
           <button id="dailyReviewBtn" type="button" class="primary-action" hidden></button>
@@ -57,6 +69,10 @@
             <button type="button" data-review-filter="wrong" aria-pressed="false">À retravailler</button>
             <button type="button" data-review-filter="unseen" aria-pressed="false">Jamais répondues</button>
             <button type="button" data-review-filter="hesitated" aria-pressed="false">Mes hésitations</button>
+            <button type="button" data-review-filter="mastered" aria-pressed="false">Maîtrisées</button>
+            <button type="button" data-review-filter="consolidating" aria-pressed="false">À consolider</button>
+            <button type="button" data-review-filter="needsPractice" aria-pressed="false">Erreurs ou hésitations</button>
+            <button type="button" data-review-filter="pending" aria-pressed="false">Vues sans résultat</button>
           </div>
           <button id="filteredReviewBtn" type="button" class="secondary-action">Réviser la sélection</button>
           <div id="copyBankErrors" hidden>
@@ -155,12 +171,12 @@
   <script src="home-button.js?v=2"></script>
   <script src="ux-polish.js?v=3"></script>
   <script src="revision-pro.js?v=2"></script>
-  <script src="training-mode.js?v=7"></script>
+  <script src="training-mode.js?v=8"></script>
   <script src="top-nav.js?v=2"></script>
   <script src="theme-selector.js?v=2"></script>
   <script src="home-compact.js?v=3"></script>
   <script src="progress-dashboard.js?v=2"></script>
-  <script src="mastery-tracking.js?v=7"></script>
+  <script src="mastery-tracking.js?v=8"></script>
   <script src="exam-tracking.js?v=2"></script>
   <script src="question-frequency.js?v=2"></script>
   <script src="old-errors-history.js?v=2"></script>

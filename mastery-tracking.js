@@ -1,4 +1,4 @@
-(function(){const BANK=window.CCNA_QUESTIONS||[],SESSION_KEY="ccnaEnsaExamSession",HISTORY_KEY="ccnaEnsaScoreHistory",LEDGER_KEY="ccnaEnsaSessionLedgerV1",TRUSTED_KEY="ccnaEnsaAnsweredCoverageV1",byId=new Map(BANK.map(question=>[question.id,question]));function read(key,fallback){try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch{return fallback}}function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}function clone(value){return JSON.parse(JSON.stringify(value))}function evaluate(item){const question=byId.get(item.id);if(!question||question.type==="study")return null;if(question.type==="matching"){const expected=question.matching?.correct||[],selected=expected.map((_,index)=>item.matchingAnswer?.[index]||"");return expected.length>0&&selected.every((value,index)=>value===expected[index])}const selected=(item.answer||[]).map(index=>item.optionOrder?.[index]).sort((a,b)=>a-b),expected=[...(question.correct||[])].sort((a,b)=>a-b);return selected.length===expected.length&&selected.every((value,index)=>value===expected[index])}function answered(item){const question=byId.get(item?.id);if(!question)return false;if(question.type==="matching"){const prompts=question.matching?.prompts||[];return prompts.length>0&&prompts.every((_,index)=>Boolean(item.matchingAnswer?.[index]))}if(question.type==="study")return Boolean((item.note||"").trim());return Array.isArray(item.answer)&&item.answer.length>0}function record(){const session=read(SESSION_KEY,null);if(!session?.createdAt||!Array.isArray(session.items))return;const ledger=read(LEDGER_KEY,{sessions:{}});ledger.sessions||={};const items=session.items.map(item=>({id:item.id,answer:clone(item.answer||[]),matchingAnswer:clone(item.matchingAnswer||{}),note:item.note||"",answered:answered(item),result:session.submitted&&answered(item)?evaluate(item):null}));ledger.sessions[session.createdAt]={createdAt:session.createdAt,submittedAt:session.submittedAt||null,mode:session.mode||"normal",submitted:Boolean(session.submitted),items};write(LEDGER_KEY,ledger)}function mastery(){const ledger=read(LEDGER_KEY,{sessions:{}}),trusted=read(TRUSTED_KEY,{sessions:{}}),viewed=new Set(Object.values(trusted.sessions||{}).flat()),rows=new Map(BANK.map(question=>[question.id,{correct:0,wrong:0}]));Object.values(ledger.sessions||{}).forEach(session=>{(session.items||[]).forEach(item=>{if(!rows.has(item.id)||!item.answered)return;viewed.add(item.id);if(item.result===true)rows.get(item.id).correct+=1;if(item.result===false)rows.get(item.id).wrong+=1})});read(HISTORY_KEY,[]).forEach(session=>(session.wrongIds||[]).forEach(id=>{viewed.add(id);if(rows.has(id)&&rows.get(id).wrong===0)rows.get(id).wrong=1}));const stats={unseen:0,pending:0,failed:0,success:0,mastered:0};BANK.forEach(question=>{const row=rows.get(question.id);if(!viewed.has(question.id))stats.unseen+=1;else if(row.correct>=2)stats.mastered+=1;else if(row.correct===1)stats.success+=1;else if(row.wrong>0)stats.failed+=1;else stats.pending+=1});return{stats,exactSessions:Object.keys(ledger.sessions||{}).length}}function card(label,value,tone){return`<div class="mastery-card ${tone}"><span>${label}</span><strong>${value}</strong></div>`}function renderProgress(){const page=document.querySelector("#homeStudyShell-progress");if(!page)return;const target=document.querySelector("#progressDashboard")||page;let panel=document.querySelector("#masteryPanel");if(!panel){panel=document.createElement("section");panel.id="masteryPanel";panel.className="mastery-panel"}if(panel.parentElement!==target)target.append(panel);panel.hidden=false;const{stats,exactSessions}=mastery();panel.innerHTML=`<span class="mastery-kicker">Maitrise de la banque</span><h2>Ton avancement sur les ${BANK.length} questions</h2><p>${exactSessions} session${exactSessions>1?"s":""} suivie${exactSessions>1?"s":""} precisement depuis l'activation du nouveau compteur.</p><div class="mastery-grid">${card("Jamais vues",stats.unseen,"unseen")}${card("Vues a evaluer",stats.pending,"pending")}${card("A retravailler",stats.failed,"failed")}${card("Reussies une fois",stats.success,"success")}${card("Maitrisees deux fois",stats.mastered,"mastered")}</div>`}function renderHistory(){const page=document.querySelector("#homeStudyShell-history");if(!page)return;let panel=document.querySelector("#exactTrackingPanel");if(!panel){panel=document.createElement("section");panel.id="exactTrackingPanel";panel.className="exact-tracking-panel";page.prepend(panel)}const{stats,exactSessions}=mastery();panel.innerHTML=`<strong>Suivi precis actif</strong><span>${exactSessions} session${exactSessions>1?"s":""} journalisee${exactSessions>1?"s":""} - ${stats.unseen} question${stats.unseen>1?"s":""} encore jamais vue${stats.unseen>1?"s":""}</span>`}function renderBankSuccess() {
+(function(){const BANK=window.CCNA_QUESTIONS||[],SESSION_KEY="ccnaEnsaExamSession",HISTORY_KEY="ccnaEnsaScoreHistory",LEDGER_KEY="ccnaEnsaSessionLedgerV1",TRUSTED_KEY="ccnaEnsaAnsweredCoverageV1",byId=new Map(BANK.map(question=>[question.id,question]));function read(key,fallback){try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch{return fallback}}function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}function clone(value){return JSON.parse(JSON.stringify(value))}function evaluate(item){const question=byId.get(item.id);if(!question||question.type==="study")return null;if(question.type==="matching"){const expected=question.matching?.correct||[],selected=expected.map((_,index)=>item.matchingAnswer?.[index]||"");return expected.length>0&&selected.every((value,index)=>value===expected[index])}const selected=(item.answer||[]).map(index=>item.optionOrder?.[index]).sort((a,b)=>a-b),expected=[...(question.correct||[])].sort((a,b)=>a-b);return selected.length===expected.length&&selected.every((value,index)=>value===expected[index])}function answered(item){const question=byId.get(item?.id);if(!question)return false;if(question.type==="matching"){const prompts=question.matching?.prompts||[];return prompts.length>0&&prompts.every((_,index)=>Boolean(item.matchingAnswer?.[index]))}if(question.type==="study")return Boolean((item.note||"").trim());return Array.isArray(item.answer)&&item.answer.length>0}function record(){const session=read(SESSION_KEY,null);if(!session?.createdAt||!Array.isArray(session.items))return;const ledger=read(LEDGER_KEY,{sessions:{}});ledger.sessions||={};const items=session.items.map(item=>({id:item.id,answer:clone(item.answer||[]),matchingAnswer:clone(item.matchingAnswer||{}),note:item.note||"",answered:answered(item),result:session.submitted&&answered(item)?evaluate(item):null}));ledger.sessions[session.createdAt]={createdAt:session.createdAt,submittedAt:session.submittedAt||null,mode:session.mode||"normal",submitted:Boolean(session.submitted),items};write(LEDGER_KEY,ledger)}function mastery(){const ledger=read(LEDGER_KEY,{sessions:{}}),trusted=read(TRUSTED_KEY,{sessions:{}}),viewed=new Set(Object.values(trusted.sessions||{}).flat()),rows=new Map(BANK.map(question=>[question.id,{correct:0,wrong:0}]));Object.values(ledger.sessions||{}).forEach(session=>{(session.items||[]).forEach(item=>{if(!rows.has(item.id)||!item.answered)return;viewed.add(item.id);if(item.result===true)rows.get(item.id).correct+=1;if(item.result===false)rows.get(item.id).wrong+=1})});read(HISTORY_KEY,[]).forEach(session=>(session.wrongIds||[]).forEach(id=>{viewed.add(id);if(rows.has(id)&&rows.get(id).wrong===0)rows.get(id).wrong=1}));const stats={unseen:0,pending:0,failed:0,success:0,mastered:0};BANK.forEach(question=>{const row=rows.get(question.id);if(!viewed.has(question.id))stats.unseen+=1;else if(row.correct>=2)stats.mastered+=1;else if(row.correct===1)stats.success+=1;else if(row.wrong>0)stats.failed+=1;else stats.pending+=1});return{stats,exactSessions:Object.keys(ledger.sessions||{}).length}}function renderHistory(){const page=document.querySelector("#homeStudyShell-history");if(!page)return;let panel=document.querySelector("#exactTrackingPanel");if(!panel){panel=document.createElement("section");panel.id="exactTrackingPanel";panel.className="exact-tracking-panel";page.prepend(panel)}const{stats,exactSessions}=mastery();panel.innerHTML=`<strong>Suivi precis actif</strong><span>${exactSessions} session${exactSessions>1?"s":""} journalisee${exactSessions>1?"s":""} - ${stats.unseen} question${stats.unseen>1?"s":""} encore jamais vue${stats.unseen>1?"s":""}</span>`}function renderBankSuccess() {
   const summary = document.querySelector("#bankSuccessSummary");
   if (!summary || !BANK.length) return;
   const { stats } = mastery();
@@ -22,22 +22,38 @@ function reviewGroups(now = Date.now()) {
   const sessions = Object.values(read(LEDGER_KEY, { sessions: {} }).sessions || {})
     .sort((a, b) => (a.submittedAt || a.createdAt) - (b.submittedAt || b.createdAt));
   for (const session of sessions) {
+    const at = Number(session.submittedAt || session.createdAt);
+    const day = at > 0 ? new Date(at).toDateString() : "";
     for (const item of session.items || []) {
       if (item.answered) viewed.add(item.id);
       if (typeof item.result !== "boolean") continue;
       const previous = attempts.get(item.id);
+      const mark = confidence[item.id];
+      const resetSession = mark?.resetSession || (mark?.choice === "hesitated" ? mark.session : 0);
+      const countsForMastery = item.result && day && session.createdAt > (resetSession || 0);
+      const daysPassed = countsForMastery
+        ? (previous?.daysPassed || 0) + Number(day !== previous?.lastDay)
+        : 0;
       attempts.set(item.id, {
         passed: item.result || Boolean(previous?.passed),
         last: item.result,
         streak: item.result ? (previous?.streak || 0) + 1 : 0,
-        at: session.submittedAt || session.createdAt,
+        at,
+        daysPassed,
+        lastDay: countsForMastery ? day : "",
       });
     }
   }
   const oldErrors = new Set(read(HISTORY_KEY, []).flatMap((session) => session.wrongIds || []));
   const passed = BANK.filter((q) => attempts.get(q.id)?.passed);
   const wrong = BANK.filter((q) => (attempts.get(q.id)?.last ?? !oldErrors.has(q.id)) === false);
-  const unseen = BANK.filter((q) => !viewed.has(q.id) && !oldErrors.has(q.id));
+  const unseen = BANK.filter((q) => !viewed.has(q.id) && !oldErrors.has(q.id) && !confidence[q.id]);
+  const needsPractice = [...new Set([...wrong, ...hesitated])];
+  const needsPracticeSet = new Set(needsPractice);
+  const mastered = passed.filter((q) => !needsPracticeSet.has(q) && attempts.get(q.id).daysPassed >= 2);
+  const consolidating = passed.filter((q) => !needsPracticeSet.has(q) && attempts.get(q.id).daysPassed < 2);
+  const classified = new Set([...needsPractice, ...mastered, ...consolidating, ...unseen]);
+  const pending = BANK.filter((q) => !classified.has(q));
   const due = passed.filter((q) => {
     if (confidence[q.id]?.choice === "hesitated") return false;
     const attempt = attempts.get(q.id);
@@ -48,7 +64,7 @@ function reviewGroups(now = Date.now()) {
   const fresh = unseen.filter((q) => confidence[q.id]?.choice !== "hesitated");
   const daily = [...new Set([...wrong, ...dueHesitations, ...due, ...fresh])]
     .filter((q) => q.type !== "study").slice(0, 10);
-  return { passed, wrong, unseen, daily, hesitated };
+  return { passed, wrong, unseen, daily, hesitated, needsPractice, mastered, consolidating, pending };
 }
 
 function startBankReview(questions) {
@@ -86,6 +102,8 @@ function bindBankReview() {
   const copy = document.querySelector("#copyBankErrors");
   const themeList = document.querySelector("#bankThemeProgress");
   const filters = [...document.querySelectorAll("[data-review-filter]")];
+  const levels = [...document.querySelectorAll("[data-mastery-filter]")];
+  const masteryTotal = document.querySelector("#masteryTotal");
   if (!summary || !daily) return;
 
   let filter = "passed";
@@ -93,6 +111,10 @@ function bindBankReview() {
   let displayedThemes = "";
   function updateReview() {
     const groups = reviewGroups();
+    if (masteryTotal) masteryTotal.textContent = `${groups.mastered.length}/${BANK.length} maîtrisées`;
+    for (const button of levels) {
+      button.querySelector("strong").textContent = groups[button.dataset.masteryFilter].length;
+    }
     daily.hidden = false;
     daily.disabled = !groups.daily.length;
     daily.textContent = groups.daily.length
@@ -161,10 +183,19 @@ function bindBankReview() {
   copy?.querySelector("button").addEventListener("click", () => {
     copyErrorNotes(copy, reviewGroups().wrong.map((question) => ({ question })));
   });
-  filters.forEach((button) => button.addEventListener("click", () => {
-    filter = button.dataset.reviewFilter;
-    filters.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === button)));
+  const setFilter = (value) => {
+    filter = value;
+    filters.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate.dataset.reviewFilter === filter)));
     updateReview();
+  };
+  filters.forEach((button) => button.addEventListener("click", () => setFilter(button.dataset.reviewFilter)));
+  levels.forEach((button) => button.addEventListener("click", () => {
+    details.hidden = false;
+    summary.setAttribute("aria-expanded", "true");
+    setFilter(button.dataset.masteryFilter);
+    const selected = filters.find((candidate) => candidate.dataset.reviewFilter === filter);
+    selected?.focus();
+    selected?.scrollIntoView({ block: "nearest" });
   }));
   updateReview();
   setInterval(() => {
@@ -173,4 +204,4 @@ function bindBankReview() {
 }
 
 window.recordCcnaMastery = record;
-function run(){record();renderBankSuccess();renderProgress();renderHistory()}run();bindBankReview();document.addEventListener("DOMContentLoaded",run);document.addEventListener("click",()=>setTimeout(run,100));document.addEventListener("change",()=>setTimeout(run,100));setInterval(run,1200)})();
+function run(){record();renderBankSuccess();renderHistory()}run();bindBankReview();document.addEventListener("DOMContentLoaded",run);document.addEventListener("click",()=>setTimeout(run,100));document.addEventListener("change",()=>setTimeout(run,100));setInterval(run,1200)})();
